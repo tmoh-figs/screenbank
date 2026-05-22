@@ -5,8 +5,10 @@ import { useGame, formatTimeRemaining } from "@/store/gameStore";
 import { useAuth } from "@/store/authStore";
 import { useTheme } from "@/context/ThemeContext";
 import { AppTheme } from "@/constants/theme";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useScreenTime } from "@/hooks/useScreenTime";
+import PaywallModal from "@/components/PaywallModal";
+import { getActiveEntitlements } from "@/lib/purchases";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -20,6 +22,17 @@ export default function AccountScreen() {
   const s = makeStyles(theme);
   const [nameInput, setNameInput] = useState(displayName);
   const [nameSaved, setNameSaved] = useState(false);
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const [tier, setTier] = useState<string | null>(null);
+
+  useEffect(() => {
+    getActiveEntitlements().then((entitlements) => {
+      if (entitlements['guardian']) setTier('Guardian');
+      else if (entitlements['grower']) setTier('Grower');
+      else if (entitlements['planter']) setTier('Planter');
+      else setTier('Free');
+    });
+  }, [paywallVisible]); // re-check after paywall closes
 
   async function handleSaveName() {
     await setDisplayName(nameInput.trim());
@@ -79,6 +92,14 @@ export default function AccountScreen() {
             <Ionicons name="timer-outline" size={13} color={theme.textMuted} />
             <Text style={s.subtitle}>{totalMinutesSaved} min reclaimed all time</Text>
           </View>
+          {tier && (
+            <View style={s.statRow}>
+              <Ionicons name="leaf" size={13} color={tier === 'Free' ? theme.textMuted : theme.accent} />
+              <Text style={[s.subtitle, tier !== 'Free' && { color: theme.accent, fontWeight: '700' }]}>
+                {tier} plan
+              </Text>
+            </View>
+          )}
           {state.algorithmRaids > 0 && (
             <View style={s.statRow}>
               <Ionicons name="eye" size={13} color={theme.danger} />
@@ -146,6 +167,13 @@ export default function AccountScreen() {
           ))
         )}
       </View>
+
+      {/* Upgrade */}
+      <TouchableOpacity onPress={() => setPaywallVisible(true)} style={[s.signOutBtn, { backgroundColor: theme.accent, marginBottom: 8 }]}>
+        <Text style={[s.signOutText, { color: '#fff' }]}>Upgrade Plan ✦</Text>
+      </TouchableOpacity>
+
+      <PaywallModal visible={paywallVisible} onClose={() => setPaywallVisible(false)} />
 
       {/* TEST: full screen time setup */}
       <TouchableOpacity onPress={handleTestSetup} style={[s.signOutBtn, { backgroundColor: '#1d4ed8', marginBottom: 8 }]}>

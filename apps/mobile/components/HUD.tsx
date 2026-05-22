@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, TouchableOpacity, Modal, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useGame, formatTimeRemaining, formatMinutes } from "@/store/gameStore";
+import { useAuth } from "@/store/authStore";
 import { useTheme } from "@/context/ThemeContext";
 import { AppTheme } from "@/constants/theme";
 
@@ -52,12 +53,14 @@ function StatCard({
 
 export default function HUD() {
   const { state } = useGame();
+  const { budgetMinutes } = useAuth();
   const { theme } = useTheme();
   const s = makeStyles(theme);
   const activeBuild = state.activeBuilds[0] ?? null;
+  const budget = budgetMinutes ?? state.screenTimeBudgetMinutes;
   const minutesLeft = Math.max(
     0,
-    state.screenTimeBudgetMinutes - state.screenTimeUsedMinutes,
+    budget - state.screenTimeUsedMinutes,
   );
   const [sparkTooltip, setSparkTooltip] = useState(false);
 
@@ -84,7 +87,7 @@ export default function HUD() {
             </Text>
             <Text style={[s.tooltipBody, { color: theme.textSecondary }]}>
               Sparks earned = minutes under your daily budget.{"\n"}
-              Earn up to {state.screenTimeBudgetMinutes} Sparks/day.
+              Earn up to {budget} Sparks/day.
             </Text>
           </View>
         </Pressable>

@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from "@/store/authStore";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { useScreenTime } from "@/hooks/useScreenTime";
 import NotificationSync from "@/components/NotificationSync";
+import { initPurchases, identifyUser } from "@/lib/purchases";
 
 function ScreenTimeSync() {
   useScreenTime();
@@ -18,6 +19,14 @@ function ScreenTimeSync() {
 function RootNavigator() {
   const { session, loading, budgetMinutes } = useAuth();
   const segments = useSegments();
+
+  useEffect(() => {
+    initPurchases();
+  }, []);
+
+  useEffect(() => {
+    if (session?.user?.id) identifyUser(session.user.id);
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (loading) return;

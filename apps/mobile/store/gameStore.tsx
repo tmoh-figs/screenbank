@@ -174,7 +174,7 @@ function deserializeState(persisted: PersistedState): State {
   };
 }
 
-const DEV_SPEED = __DEV__ ? 0.0001 : 1;
+const DEV_SPEED = false ? 0.0001 : 1;
 
 function nextMonthReset(): string {
   const now = new Date();
@@ -192,7 +192,7 @@ export const CAUSE_ITEMS: CauseItem[] = [
     realDurationMs: 1 * 60 * 60 * 1000 * DEV_SPEED,
     impact: "Plants a real tree",
     charity: "One Tree Planted",
-    donationUsd: 1.00,
+    donationUsd: 1.0,
   },
   {
     id: "puppy",
@@ -204,7 +204,7 @@ export const CAUSE_ITEMS: CauseItem[] = [
     realDurationMs: 2 * 60 * 60 * 1000 * DEV_SPEED,
     impact: "Funds 1 day of shelter care",
     charity: "ASPCA",
-    donationUsd: 2.00,
+    donationUsd: 2.0,
   },
   {
     id: "ocean",
@@ -216,7 +216,7 @@ export const CAUSE_ITEMS: CauseItem[] = [
     realDurationMs: 2 * 60 * 60 * 1000 * DEV_SPEED,
     impact: "Removes 1 lb of ocean plastic",
     charity: "Ocean Conservancy",
-    donationUsd: 2.00,
+    donationUsd: 2.0,
   },
   {
     id: "bee",
@@ -228,7 +228,7 @@ export const CAUSE_ITEMS: CauseItem[] = [
     realDurationMs: 5 * 60 * 60 * 1000 * DEV_SPEED,
     impact: "Funds 1 bee hive habitat",
     charity: "Xerces Society",
-    donationUsd: 5.00,
+    donationUsd: 5.0,
   },
   {
     id: "coral",
@@ -240,7 +240,7 @@ export const CAUSE_ITEMS: CauseItem[] = [
     realDurationMs: 10 * 60 * 60 * 1000 * DEV_SPEED,
     impact: "Restores a coral reef fragment",
     charity: "Coral Restoration Foundation",
-    donationUsd: 10.00,
+    donationUsd: 10.0,
   },
 ];
 
@@ -348,10 +348,12 @@ function reducer(state: State, action: Action): State {
       if (!build) return state;
       const now = new Date();
       const resetAt = new Date(state.budgetResetAt);
-      const monthlyDonated = now >= resetAt
-        ? build.cause.donationUsd
-        : state.monthlyDonated + build.cause.donationUsd;
-      const budgetResetAt = now >= resetAt ? nextMonthReset() : state.budgetResetAt;
+      const monthlyDonated =
+        now >= resetAt
+          ? build.cause.donationUsd
+          : state.monthlyDonated + build.cause.donationUsd;
+      const budgetResetAt =
+        now >= resetAt ? nextMonthReset() : state.budgetResetAt;
       return {
         ...state,
         activeBuilds: [],
@@ -456,7 +458,10 @@ function reducer(state: State, action: Action): State {
       return { ...state, sparkBalance: state.sparkBalance + action.sparks };
     }
     case "SET_SPARK_BALANCE": {
-      return { ...state, sparkBalance: Math.max(0, isNaN(action.sparks) ? 0 : action.sparks) };
+      return {
+        ...state,
+        sparkBalance: Math.max(0, isNaN(action.sparks) ? 0 : action.sparks),
+      };
     }
     case "SET_SCREEN_TIME_USED": {
       return {
@@ -582,16 +587,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
 
     // Session loads after hydration (fresh install, user signs in)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (
-          (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
-          session?.user
-        ) {
-          tryRestore();
-        }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (
+        (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
+        session?.user
+      ) {
+        tryRestore();
       }
-    );
+    });
 
     return () => subscription.unsubscribe();
   }, [hydrated, wasEmpty]);
@@ -626,13 +631,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     const prev = prevActiveBuilds.current;
     const justCompleted = prev.filter(
-      (b) => !state.activeBuilds.find((a) => a.id === b.id)
+      (b) => !state.activeBuilds.find((a) => a.id === b.id),
     );
     for (const build of justCompleted) {
       supabase.auth.getUser().then(({ data }) => {
         const userId = data?.user?.id;
         if (!userId) return;
-        const MONTHLY_BUDGET = 2.50; // base tier
+        const MONTHLY_BUDGET = 2.5; // base tier
         const funded = state.monthlyDonated <= MONTHLY_BUDGET;
         recordCompletedBuild(
           userId,

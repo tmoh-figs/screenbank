@@ -1,13 +1,9 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/context/ThemeContext";
 
-interface AlgorithmBannerProps {
-  onDismiss: () => void;
-}
-
-export function AlgorithmBanner({ onDismiss }: AlgorithmBannerProps) {
+export function AlgorithmBanner() {
   const { top } = useSafeAreaInsets();
   const { theme } = useTheme();
 
@@ -20,11 +16,6 @@ export function AlgorithmBanner({ onDismiss }: AlgorithmBannerProps) {
       >
         The algorithm beat you today. Your builds are paused.
       </Text>
-      <TouchableOpacity onPress={onDismiss} style={styles.dismissBtn}>
-        <Text style={[styles.dismissText, { fontFamily: theme.fontBody }]}>
-          Resist
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }

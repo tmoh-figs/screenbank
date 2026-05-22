@@ -103,7 +103,7 @@ export default function CausesScreen() {
                     adjustsFontSizeToFit
                   >
                     {builderBusy
-                      ? "Builder busy"
+                      ? "Grover busy"
                       : canAfford
                         ? `Fund with ${cause.sparkCost} Sparks →`
                         : `Need ${cause.sparkCost - (state.sparkBalance ?? 0)} more Sparks`}

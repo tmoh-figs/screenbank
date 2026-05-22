@@ -11,29 +11,53 @@ export interface ScreenTimeData {
   screenTimeUsedMinutes: number;
 }
 
+// Probe whether FamilyControls is actually accessible on this build.
+// Without the entitlement, getAuthorizationStatus throws an NSException.
+let _available: boolean | null = null;
+async function isAvailable(): Promise<boolean> {
+  if (_available !== null) return _available;
+  if (!ScreenTimeNative) { _available = false; return false; }
+  try {
+    await ScreenTimeNative.getAuthorizationStatus();
+    _available = true;
+  } catch {
+    _available = false;
+  }
+  return _available;
+}
+
 export const ScreenTime = {
-  requestAuthorization(): Promise<AuthorizationStatus> {
+  async requestAuthorization(): Promise<AuthorizationStatus> {
+    if (!await isAvailable()) return 'notDetermined';
     return ScreenTimeNative.requestAuthorization();
   },
-  getAuthorizationStatus(): Promise<AuthorizationStatus> {
-    return ScreenTimeNative.getAuthorizationStatus();
+  async getAuthorizationStatus(): Promise<AuthorizationStatus> {
+    if (!ScreenTimeNative) return 'notDetermined';
+    try { return await ScreenTimeNative.getAuthorizationStatus(); }
+    catch { _available = false; return 'notDetermined'; }
   },
-  presentAppPicker(): Promise<boolean> {
+  async presentAppPicker(): Promise<boolean> {
+    if (!await isAvailable()) return false;
     return ScreenTimeNative.presentAppPicker();
   },
-  startMonitoring(budgetMinutes: number): Promise<boolean> {
+  async startMonitoring(budgetMinutes: number): Promise<boolean> {
+    if (!await isAvailable()) return false;
     return ScreenTimeNative.startMonitoring(budgetMinutes);
   },
-  stopMonitoring(): void {
-    ScreenTimeNative.stopMonitoring();
+  async stopMonitoring(): Promise<void> {
+    if (!await isAvailable()) return;
+    try { ScreenTimeNative.stopMonitoring(); } catch {}
   },
-  getStoredData(): Promise<ScreenTimeData> {
+  async getStoredData(): Promise<ScreenTimeData> {
+    if (!await isAvailable()) return { budgetMinutes: 0, budgetExceeded: false, pendingEarnedMinutes: 0, screenTimeUsedMinutes: 0 };
     return ScreenTimeNative.getStoredData();
   },
-  clearPendingEarnings(): void {
-    ScreenTimeNative.clearPendingEarnings();
+  async clearPendingEarnings(): Promise<void> {
+    if (!await isAvailable()) return;
+    try { ScreenTimeNative.clearPendingEarnings(); } catch {}
   },
-  setBudgetMinutes(minutes: number): Promise<boolean> {
+  async setBudgetMinutes(minutes: number): Promise<boolean> {
+    if (!await isAvailable()) return false;
     return ScreenTimeNative.setBudgetMinutes(minutes);
   },
 };

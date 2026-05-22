@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/store/authStore";
 import { useScreenTime } from "@/hooks/useScreenTime";
 import { groveTheme as t } from "@/constants/theme";
+import PaywallModal from "@/components/PaywallModal";
 
 const BUDGET_OPTIONS = [
   { label: "1 hour", minutes: 60 },
@@ -19,13 +20,14 @@ export default function SetupScreen() {
   const { requestAndSetup } = useScreenTime();
   const [selected, setSelected] = useState(120);
   const [loading, setLoading] = useState(false);
+  const [paywallVisible, setPaywallVisible] = useState(false);
 
   async function handleConfirm() {
     setLoading(true);
     await setBudgetMinutes(selected);
     await requestAndSetup(selected);
     setLoading(false);
-    router.replace("/(tabs)");
+    setPaywallVisible(true);
   }
 
   return (
@@ -130,6 +132,13 @@ export default function SetupScreen() {
           </Text>
         )}
       </TouchableOpacity>
+      <PaywallModal
+        visible={paywallVisible}
+        onClose={() => {
+          setPaywallVisible(false);
+          router.replace("/(tabs)");
+        }}
+      />
     </SafeAreaView>
   );
 }

@@ -43,7 +43,7 @@ export function useScreenTime() {
       if (status === 'approved') {
         await ScreenTime.presentAppPicker();
         // Stop first so startMonitoring re-registers with the new app selection
-        ScreenTime.stopMonitoring();
+        await ScreenTime.stopMonitoring();
         await ScreenTime.startMonitoring(budgetMinutes);
         await claimPendingEarnings();
       }

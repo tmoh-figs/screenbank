@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ScreenBank",
+    "name": "Time Grove",
     "slug": "screenbank",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,7 +15,14 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.tmoh.screenbank"
+      "bundleIdentifier": "com.tmoh.screenbank",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "entitlements": {
+        "com.apple.developer.family-controls": true,
+        "com.apple.security.application-groups": ["group.com.tmoh.screenbank"]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -35,6 +42,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "027bd706-bafc-4912-aadc-dba6df99e62e"
+      }
     }
   }
 }
