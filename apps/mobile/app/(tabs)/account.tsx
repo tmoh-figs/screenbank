@@ -16,7 +16,7 @@ function formatDate(date: Date) {
 
 export default function AccountScreen() {
   const { state } = useGame();
-  const { signOut, displayName, setDisplayName, budgetMinutes } = useAuth();
+  const { signOut, deleteAccount, displayName, setDisplayName, budgetMinutes } = useAuth();
   const { requestAndSetup } = useScreenTime();
   const { theme } = useTheme();
   const s = makeStyles(theme);
@@ -45,6 +45,27 @@ export default function AccountScreen() {
       { text: "Cancel", style: "cancel" },
       { text: "Sign out", style: "destructive", onPress: signOut },
     ]);
+  }
+
+  function handleDeleteAccount() {
+    Alert.alert(
+      "Delete Account",
+      "This permanently deletes your account and all data. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete Account",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteAccount();
+            } catch {
+              Alert.alert("Error", "Could not delete account. Please try again or email thomasmoh314@gmail.com.");
+            }
+          },
+        },
+      ]
+    );
   }
 
   async function handleTestSetup() {
@@ -183,6 +204,11 @@ export default function AccountScreen() {
       {/* Sign out */}
       <TouchableOpacity onPress={handleSignOut} style={s.signOutBtn}>
         <Text style={s.signOutText}>Sign out</Text>
+      </TouchableOpacity>
+
+      {/* Delete account */}
+      <TouchableOpacity onPress={handleDeleteAccount} style={[s.signOutBtn, { marginTop: 8 }]}>
+        <Text style={s.signOutText}>Delete Account</Text>
       </TouchableOpacity>
     </ScrollView>
     </SafeAreaView>

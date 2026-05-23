@@ -11,6 +11,7 @@ type AuthContextType = {
   setBudgetMinutes: (minutes: number) => Promise<void>;
   setDisplayName: (name: string) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -61,8 +62,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }
 
+  async function deleteAccount() {
+    const { error } = await supabase.rpc('delete_current_user');
+    if (error) throw error;
+  }
+
   return (
-    <AuthContext.Provider value={{ session, loading, budgetMinutes, displayName, setBudgetMinutes, setDisplayName, signOut }}>
+    <AuthContext.Provider value={{ session, loading, budgetMinutes, displayName, setBudgetMinutes, setDisplayName, signOut, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );

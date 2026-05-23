@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   Modal, View, Text, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert, ScrollView,
+  ActivityIndicator, Alert, ScrollView, Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; // used for checkmark-circle in perk rows
 import { PurchasesPackage } from 'react-native-purchases';
 import { getOffering, purchasePackage, restorePurchases } from '@/lib/purchases';
 import { useTheme } from '@/context/ThemeContext';
+
+const PRIVACY_POLICY_URL = 'https://thomasmoh.com/timebank-privacy-policy';
+const TERMS_URL = 'https://thomasmoh.com/timebank-terms';
 
 const TIER_INFO: Record<string, { label: string; perks: string[] }> = {
   planter:  { label: 'Planter',  perks: ['Plant 2 real trees per month'] },
@@ -100,9 +103,14 @@ export default function PaywallModal({ visible, onClose }: Props) {
                   disabled={purchasing}
                 >
                   <View style={styles.cardHeader}>
-                    <Text style={[styles.tierName, { color: theme.textPrimary, fontFamily: theme.fontBody }]}>
-                      {info.label}
-                    </Text>
+                    <View>
+                      <Text style={[styles.tierName, { color: theme.textPrimary, fontFamily: theme.fontBody }]}>
+                        {info.label}
+                      </Text>
+                      <Text style={[styles.duration, { color: theme.textMuted, fontFamily: theme.fontBody }]}>
+                        Monthly subscription
+                      </Text>
+                    </View>
                     <Text style={[styles.price, { color: theme.accent, fontFamily: theme.fontBody }]}>
                       {pkg.product.priceString}<Text style={styles.period}>/mo</Text>
                     </Text>
@@ -131,6 +139,26 @@ export default function PaywallModal({ visible, onClose }: Props) {
               Skip for now
             </Text>
           </TouchableOpacity>
+
+          <View style={styles.legalRow}>
+            <Text style={[styles.legalText, { color: theme.textMuted, fontFamily: theme.fontBody }]}>
+              By subscribing you agree to our{' '}
+            </Text>
+            <TouchableOpacity onPress={() => Linking.openURL(TERMS_URL)}>
+              <Text style={[styles.legalLink, { color: theme.textMuted, fontFamily: theme.fontBody }]}>
+                Terms of Use
+              </Text>
+            </TouchableOpacity>
+            <Text style={[styles.legalText, { color: theme.textMuted, fontFamily: theme.fontBody }]}>
+              {' '}and{' '}
+            </Text>
+            <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}>
+              <Text style={[styles.legalLink, { color: theme.textMuted, fontFamily: theme.fontBody }]}>
+                Privacy Policy
+              </Text>
+            </TouchableOpacity>
+            <Text style={[styles.legalText, { color: theme.textMuted, fontFamily: theme.fontBody }]}>.</Text>
+          </View>
         </ScrollView>
       </View>
     </Modal>
@@ -153,4 +181,8 @@ const styles = StyleSheet.create({
   restoreText: { fontSize: 13 },
   skipBtn: { alignItems: 'center', marginTop: 12, padding: 8 },
   skipText: { fontSize: 14 },
+  duration: { fontSize: 11, marginTop: 1 },
+  legalRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: 20, paddingHorizontal: 8 },
+  legalText: { fontSize: 11 },
+  legalLink: { fontSize: 11, textDecorationLine: 'underline' },
 });

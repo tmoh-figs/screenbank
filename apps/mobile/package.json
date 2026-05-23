@@ -37,7 +37,8 @@
     "react-native-worklets": "^0.5.1",
     "react-refresh": "^0.18.0",
     "screen-time": "file:./modules/screen-time",
-    "whatwg-fetch": "^3.6.20"
+    "whatwg-fetch": "^3.6.20",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
